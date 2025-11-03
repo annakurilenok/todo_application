@@ -28,7 +28,7 @@ module.exports = {
   plugins: [
     new HtmlWebpackPlugin({
       title: 'Output Management',
-      template: path.resolve(__dirname, 'index.html')//dirname = D:\ + конкретный файл
+      template: path.resolve(__dirname, 'src/index.html')//dirname = D:\ + конкретный файл
     }),
     new MiniCssExtractPlugin({
       filename: 'index.css', //'[name].[hash].css'
