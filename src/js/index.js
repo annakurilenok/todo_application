@@ -26,6 +26,7 @@
 import $ from 'jquery';
 import { v4 as uuidv4 } from 'uuid';
 import Task from './task';
+import '../scss/index.scss';
 
 let tasks = JSON.parse(window.localStorage.getItem('tasks'));
 
@@ -33,19 +34,52 @@ if(!tasks) {
   tasks = [];
 }
 
-function addTaskToList(task) {
-  const list = $('.tasks');
+function renderList() {
+    const list = $('.tasks');
+    list.html(null);
 
-  list.append(`<li class="${task.status}">${task.name}</li>`);
-
-  tasks.push(task);
-  window.localStorage.setItem('tasks', JSON.stringify(tasks));
-}
-
-$(document).ready(function(){
-  tasks.forEach(function(item) {
+    tasks.forEach(function(item) {
     addTaskToList(item);
   });
+}
+
+  function addTaskToList(task) {
+  const list = $('.tasks');
+  const li = $(`<li class="${task.status}">${task.name}</li>`);
+
+  const doneButton = $(`<button>Выполнена</button>`);
+
+  doneButton.click(() => {
+    tasks.forEach((item, index, tasks) => {
+      if(item.id == task.id) {
+        tasks[index].status = 'done';
+      }
+    });
+  window.localStorage.setItem('tasks', JSON.stringify(tasks));
+   renderList();
+   
+  });
+
+  const removeButton = $(`<button class="remove">Удалить</button>`);
+  removeButton.click(() => {
+    if(confirm('Вы действительно хотите удалить задачу?')){
+      tasks.forEach((item, index, tasks) => {
+      if(item.id == task.id) {
+        tasks.splice(index, 1);
+        //let daleted = tasks.splice(index, 1); // вернет удаленные элементы массива
+      }
+    });
+    }
+
+  window.localStorage.setItem('tasks', JSON.stringify(tasks));
+   renderList();
+  })
+
+  li.append(doneButton);
+  li.append(removeButton);
+  list.append(li);
+  //list.append(`<li class="${task.status}">${task.name}</li>`);
+}
 
 
   $('#add-task').click(function(){
@@ -59,9 +93,12 @@ $(document).ready(function(){
     }
 
     const task = new Task(uuidv4(), text, 'in-progress');
-
+    tasks.push(task);
     addTaskToList(task);
-  })
-})
 
+    
+    window.localStorage.setItem('tasks', JSON.stringify(tasks));
+  })
+
+  renderList();
 
